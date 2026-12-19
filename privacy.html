@@ -25,7 +25,7 @@
   </header>
   <main>
     <h1>Privacy Policy</h1>
-    <p class="updated">Effective December 11, 2026</p>
+    <p class="updated">Effective December 18, 2026</p>
 
     <div class="card">
       <p><strong>In short:</strong> PK84 doesn't collect, share or sell any data about you. There are no accounts, ads, analytics or tracking. Your teams and settings stay on your device. A diagnostics report reaches the developer only if you choose to send one.</p>
@@ -40,12 +40,16 @@
     <p>PK84 connects to the internet for two things only. Neither sends your teams, your settings or anything else about you.</p>
     <ul>
       <li><strong>Checking for new usage data.</strong> When you open PK84, about once a day, it checks for the latest month's Pokémon usage statistics and ready-made sets, and downloads them if they're newer than the ones it has. The data is a public file hosted on GitHub Pages (dvalinotti.github.io), and every device downloads the same file.</li>
-      <li><strong>Importing a pokepast.es link.</strong> When you import a team from a pokepast.es link, PK84 asks pokepast.es for that one paste.</li>
+      <li><strong>Importing a team link.</strong> When you import a team from a pokepast.es link, PK84 asks pokepast.es for that one paste. When you import a team from a Pokémon Showdown team link, PK84 asks Showdown (play.pokemonshowdown.com) for that one team: it sends the team's ID and, for a private team, the password that is part of its link. Showdown counts this as a view of the team.</li>
     </ul>
-    <p>As with any website you visit, GitHub and pokepast.es receive your IP address and the basic details every app sends with a request, such as the iOS version; how each handles them is up to GitHub and pokepast.es. PK84 doesn't use cookies or any identifier, and the developer doesn't receive or keep any record of these requests.</p>
+    <p>As with any website you visit, GitHub, pokepast.es and Pokémon Showdown receive your IP address and the basic details every app sends with a request, such as the iOS version; how each handles them is up to that service. PK84 doesn't use cookies or any identifier, and the developer doesn't receive or keep any record of these requests.</p>
 
     <h2>Text, screenshots and Photos</h2>
     <p>Pasted Showdown text and the screenshots you choose to import a team from are read on your device and never leave it. PK84 doesn't need access to your photo library to read screenshots: it sees only the images you pick. If you save a team image to Photos, PK84 asks only for permission to add photos, which doesn't let it see your library.</p>
+
+    <h2>Importing from Safari</h2>
+    <p>PK84 adds an action, <em>Import to PK84</em>, to Safari's share sheet. It does nothing until you choose it on a page. It then reads that page's address and, on Pokémon Showdown, the teams saved in that browser, and passes them to PK84 on your device. The action doesn't connect to the internet, and nothing it reads is sent to the developer or to anyone else. What it passes stays on your device and is deleted once PK84 has read it.</p>
+    <p>If the page is a pokepast.es or Showdown team page, PK84 then imports that team's link as described above.</p>
 
     <h2>Tournament team lists</h2>
     <p>The tournament team list form asks for details such as your name, Player ID and date of birth, to print on the list. They stay on your device to fill in the next list, and they leave your device only in a team list you share or print yourself. Clear Player Details, on the same form, deletes them.</p>
