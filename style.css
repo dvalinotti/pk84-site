@@ -90,6 +90,34 @@ h3 { font-size: 1.05em; margin: 1.4em 0 0.3em; }
 .card p:first-child, .card h2:first-child { margin-top: 0; }
 .card p:last-child { margin-bottom: 0; }
 
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 0; }
+
+.button {
+  display: inline-block;
+  padding: 10px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button.secondary { background: transparent; color: var(--accent); }
+
+.copy-status { min-height: 1.55em; margin: 8px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+.team-name { overflow-wrap: anywhere; }
+
+.team-text {
+  margin-top: 8px;
+  font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 ul { padding-left: 1.3em; }
 li + li { margin-top: 0.35em; }
 

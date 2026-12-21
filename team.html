@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A team shared from PK84</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Open this team in PK84, or copy it for Pokémon Showdown.">
+  <!-- The team is in the link's # part, which the browser never sends: this page can't ask for anything but the site's own files. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; font-src 'self'; style-src 'self'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta property="og:title" content="A team shared from PK84">
+  <meta property="og:description" content="Open this team in PK84, or copy it for Pokémon Showdown.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://dvalinotti.github.io/pk84-site/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="./" aria-label="PK84 home">
+      <picture>
+        <source srcset="images/logo-dark.png" media="(prefers-color-scheme: dark)">
+        <img src="images/logo.png" alt="PK84" width="48" height="48">
+      </picture>
+    </a>
+    <nav>
+      <a href="support.html">Support</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+  </header>
+  <main>
+    <section id="team" hidden>
+      <h1 id="name" class="team-name"></h1>
+      <p id="count" class="lede"></p>
+      <p class="buttons">
+        <a id="open" class="button" href="./">Open in PK84</a>
+        <button id="copy" class="button secondary" type="button">Copy team</button>
+      </p>
+      <p id="copied" class="copy-status" role="status"></p>
+      <pre id="text" class="card team-text" tabindex="0" aria-label="The team as Showdown text"></pre>
+    </section>
+    <h1 id="message" hidden></h1>
+    <noscript><h1>This page needs JavaScript to show the team.</h1></noscript>
+    <p><a href="https://apps.apple.com/app/id6836140575">Get PK84 on the App Store</a></p>
+  </main>
+  <footer>
+    <p>PK84 is an unofficial, fan-made app, not affiliated with or endorsed by Nintendo, Creatures, GAME FREAK or The Pokémon Company.</p>
+  </footer>
+  <script>
+    // Reads the link PK84 writes: "<version>.<payload>" after the #, the payload being base64url of raw DEFLATE
+    // of {"k": "team" or "box", "n": name, "t": Showdown text}. PK84 reads the same format in TeamLink.swift, with
+    // the same limits and in the same order, so a change here is a change there.
+    // Everything from the link is written with textContent, never as HTML.
+    (function () {
+      'use strict';
+
+      var maximumFragmentLength = 16000;
+      var maximumContentBytes = 256 * 1024;
+      var messages = {
+        none: 'This link doesn’t hold a team.',
+        newer: 'This link was made by a newer PK84.',
+        browser: 'This browser can’t open team links.'
+      };
+      var latest = 0;
+
+      function element(id) { return document.getElementById(id); }
+
+      function problem(kind) {
+        var error = new Error(kind);
+        error.kind = kind;
+        return error;
+      }
+
+      function payloadOf(fragment) {
+        var parts = /^([1-9][0-9]*)\.([^]*)$/.exec(fragment);
+        if (!parts) { throw problem('none'); }
+        if (parts[1] !== '1') { throw problem('newer'); }
+        if (fragment.length > maximumFragmentLength || !/^[A-Za-z0-9_-]+$/.test(parts[2])) { throw problem('none'); }
+        return parts[2];
+      }
+
+      function bytesOf(payload) {
+        var binary = atob(payload.replace(/-/g, '+').replace(/_/g, '/'));
+        var bytes = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i += 1) { bytes[i] = binary.charCodeAt(i); }
+        return bytes;
+      }
+
+      // Stops at the limit as it unpacks: a few kilobytes can hold megabytes.
+      async function unpacked(bytes) {
+        var stream;
+        try {
+          stream = new DecompressionStream('deflate-raw');
+        } catch (error) {
+          throw problem('browser');
+        }
+        var reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+        var decoder = new TextDecoder('utf-8', { fatal: true });
+        var text = '';
+        var size = 0;
+        for (;;) {
+          var next = await reader.read();
+          if (next.done) { return text + decoder.decode(); }
+          size += next.value.length;
+          if (size > maximumContentBytes) {
+            reader.cancel().catch(function () {});
+            throw problem('none');
+          }
+          text += decoder.decode(next.value, { stream: true });
+        }
+      }
+
+      async function teamIn(fragment) {
+        var payload = payloadOf(fragment);
+        var content = JSON.parse(await unpacked(bytesOf(payload)));
+        var name = content && content.n != null ? content.n : '';
+        var hasTeam = content && (content.k === 'team' || content.k === 'box')
+          && typeof name === 'string' && typeof content.t === 'string' && content.t.trim() !== ''
+          // A link inside the link, which PK84 refuses too.
+          && !/^https?:\/\/\S+$/i.test(content.t.trim());
+        if (!hasTeam) { throw problem('none'); }
+        return { payload: payload, kind: content.k, name: name.trim(), text: content.t };
+      }
+
+      function show(team) {
+        var count = team.text.trim().split(/\n\s*\n/).length;
+        element('name').textContent = team.name || (team.kind === 'box' ? 'A PK84 box' : 'A PK84 team');
+        element('count').textContent = count + ' Pokémon';
+        element('text').textContent = team.text;
+        // The payload passed the character check, so nothing else can be in the address.
+        element('open').href = 'pk84://team#1.' + team.payload;
+        element('copied').textContent = '';
+        element('message').hidden = true;
+        element('team').hidden = false;
+      }
+
+      function showMessage(text) {
+        element('message').textContent = text;
+        element('team').hidden = true;
+        element('message').hidden = false;
+      }
+
+      async function read() {
+        latest += 1;
+        var current = latest;
+        try {
+          var team = await teamIn(location.hash.slice(1));
+          if (current === latest) { show(team); }
+        } catch (error) {
+          if (current === latest) { showMessage(messages[error.kind] || messages.none); }
+        }
+      }
+
+      function selectText() {
+        var range = document.createRange();
+        range.selectNodeContents(element('text'));
+        var selection = getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+
+      element('copy').addEventListener('click', async function () {
+        try {
+          await navigator.clipboard.writeText(element('text').textContent);
+          element('copied').textContent = 'Copied. Paste it into Pokémon Showdown or anywhere else.';
+        } catch (error) {
+          selectText();
+          element('copied').textContent = 'The team is selected. Copy it from here.';
+        }
+      });
+      window.addEventListener('hashchange', read);
+      read();
+    }());
+  </script>
+</body>
+</html>
